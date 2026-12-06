@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог литературы на малаялам</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">5 разделов · 17 авторов · 22 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог литературы на малаялам</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы от средневековой поэзии до современного романа, великие поэты и писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#ml-medieval">Раздел I: Средневековая поэзия</a>
+        <a href="#ml-modern-beginnings">Раздел II: Рождение романа и новая поэзия</a>
+        <a href="#ml-midcentury">Раздел III: Проза середины XX века</a>
+        <a href="#ml-novel">Раздел IV: Современный роман</a>
+        <a href="#ml-poetry">Раздел V: Поэзия и автобиографическая проза</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="ml-medieval">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · XII–XVIII века</p>
+          <h2 class="section-title">Средневековая поэзия</h2>
+          <p class="section-desc">Становление литературы малаялам: ранняя поэма, пересказы эпосов, религиозная поэзия и сатирический театр туллал.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-ramacharitam">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Чираман (традиционный автор)</h3>
+                  <p class="author-role">Ранняя поэзия на малаялам · <span class="tabular">ок. XII–XIII вв.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">О личности автора известно мало; по традиции «Рамачаритам» приписывают поэту Чираману.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ramacharitam-ramacharitam">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-01.01</span>
+                    <a class="work-link" href="./works/ramacharitam-ramacharitam.html">Рамачаритам</a>
+                    <span class="work-meta">ок. XII–XIII вв. · Поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о подвигах Рамы, написанная на раннем языке, близком к древнему малаялам.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-cherusseri">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Черуссери</h3>
+                  <p class="author-role">Поэт-вайшнав · <span class="tabular">XV в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Придворный поэт, прославившийся поэмой о жизни Кришны.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-cherusseri-krishnagatha">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-01.02</span>
+                    <a class="work-link" href="./works/cherusseri-krishnagatha.html">Кришнагатха</a>
+                    <span class="work-meta">XV в. · Поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о жизни Кришны, написанная на народном языке и построенная на сюжетах «Бхагаваты».</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-ezhuthachan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Тунчатту Эжуттачан</h3>
+                  <p class="author-role">Поэт, «отец языка малаялам» · <span class="tabular">XVI в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт и мыслитель, чьи пересказы санскритских эпосов сделали литературу доступной широкой аудитории.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ezhuthachan-adhyatma-ramayanam">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-01.03</span>
+                    <a class="work-link" href="./works/ezhuthachan-adhyatma-ramayanam.html">Адхьятма Рамаяна (килиппатту)</a>
+                    <span class="work-meta">XVI в. · Поэма-пересказ</span>
+                  </div>
+                  <p class="work-summary">Пересказ «Рамаяны» в форме песни попугая, соединяющий повествование с религиозным учением.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-poonthanam">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Пунтханам Намбудири</h3>
+                  <p class="author-role">Поэт-мистик · <span class="tabular">1547–1640</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт, писавший о преданности богу простым народным языком.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-poonthanam-jnanappana">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-01.04</span>
+                    <a class="work-link" href="./works/poonthanam-jnanappana.html">Джнанаппана («Песнь мудрости»)</a>
+                    <span class="work-meta">XVI–XVII вв. · Философская поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о бренности земных благ и пути к освобождению, написанная в форме народной песни.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-kunchan-nambiar">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Кунчан Намбияр</h3>
+                  <p class="author-role">Поэт-сатирик, создатель жанра туллал · <span class="tabular">1705–1770</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор текстов для сольного танцевально-сатирического театра туллал, высмеивавших пороки общества.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kunchan-nambiar-kalyanasaugandhikam">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-01.05</span>
+                    <a class="work-link" href="./works/kunchan-nambiar-kalyanasaugandhikam.html">Калянасаугандхикам</a>
+                    <span class="work-meta">XVIII в. · Туллал</span>
+                  </div>
+                  <p class="work-summary">История Бхимы, разыскивающего цветок саугандхика для Драупади; рассказана с юмором и намёками на современные нравы.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="ml-modern-beginnings">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · 1889–1921</p>
+          <h2 class="section-title">Рождение романа и новая поэзия</h2>
+          <p class="section-desc">Первые романы на малаялам и поэты, обновившие поэзию: размышления о бренности, любви и нравственном выборе.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-chandu-menon">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">О. Чанду Менон</h3>
+                  <p class="author-role">Романист · <span class="tabular">1847–1899</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Судья и писатель, создавший первый значительный роман на малаялам.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-chandu-menon-indulekha">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-02.01</span>
+                    <a class="work-link" href="./works/chandu-menon-indulekha.html">Индулекха</a>
+                    <span class="work-meta">1889 · Роман</span>
+                  </div>
+                  <p class="work-summary">История любви образованной Индулекхи и Мадхавана на фоне перемен в обществе матрилинейных семей Кералы.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-cv-raman-pillai">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">С. В. Раман Пиллаи</h3>
+                  <p class="author-role">Романист · <span class="tabular">1858–1922</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор исторических романов о Траванкоре.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-cv-raman-pillai-marthanda-varma">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-02.02</span>
+                    <a class="work-link" href="./works/cv-raman-pillai-marthanda-varma.html">Мартанда Варма</a>
+                    <span class="work-meta">1891 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">Роман о дворцовых интригах и борьбе за престол в Траванкоре XVIII века.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-kumaran-asan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Кумаран Асан</h3>
+                  <p class="author-role">Поэт и общественный деятель · <span class="tabular">1873–1924</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Поэт-реформатор, чьи стихи соединяли религиозные размышления с борьбой против кастовых барьеров.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kumaran-asan-veena-poovu">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-02.03</span>
+                    <a class="work-link" href="./works/kumaran-asan-veena-poovu.html">Упавший цветок (Вина пувы)</a>
+                    <span class="work-meta">1907 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Размышление над судьбой цветка, упавшего с ветки, и над бренностью красоты и жизни.</p>
+                </li>
+                <li class="work-item" id="work-kumaran-asan-nalini">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-02.04</span>
+                    <a class="work-link" href="./works/kumaran-asan-nalini.html">Налини</a>
+                    <span class="work-meta">1911 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Повествовательная поэма о любви молодого аскета Дивакарана и Налини и их разлуке.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-vallathol">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Валлатхол Нарайана Менон</h3>
+                  <p class="author-role">Поэт · <span class="tabular">1878–1958</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт, ставший одним из основных голосов национальной поэзии Кералы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-vallathol-magdalana-mariyam">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-02.05</span>
+                    <a class="work-link" href="./works/vallathol-magdalana-mariyam.html">Магдалана Мариям</a>
+                    <span class="work-meta">1921 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о Марии Магдалине, обретшей прощение.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="ml-midcentury">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1944–1971</p>
+          <h2 class="section-title">Проза середины XX века</h2>
+          <p class="section-desc">Реалистическая проза о рыбаках, горожанах и мусульманских семьях Кералы: социальные проблемы и любовь.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-basheer">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Вайкам Мухаммад Башир</h3>
+                  <p class="author-role">Прозаик · <span class="tabular">1908–1994</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых любимых писателей Кералы, прославившийся простым языком и юмором.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-basheer-balyakalasakhi">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.01</span>
+                    <a class="work-link" href="./works/basheer-balyakalasakhi.html">Подруга детства (Бальякаласахи)</a>
+                    <span class="work-meta">1944 · Роман</span>
+                  </div>
+                  <p class="work-summary">История любви Маджида и Сухры, разлучённых бедностью.</p>
+                </li>
+                <li class="work-item" id="work-basheer-ente-uppuppakkoru">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.02</span>
+                    <a class="work-link" href="./works/basheer-ente-uppuppakkoru.html">У моего деда был слон</a>
+                    <span class="work-meta">1951 · Повесть</span>
+                  </div>
+                  <p class="work-summary">Комическая повесть о гордой мусульманской семье, чьё былое величие сводится к воспоминаниям.</p>
+                </li>
+                <li class="work-item" id="work-basheer-mathilukal">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.03</span>
+                    <a class="work-link" href="./works/basheer-mathilukal.html">Стены (Матхилукал)</a>
+                    <span class="work-meta">1965 · Повесть</span>
+                  </div>
+                  <p class="work-summary">История заключённого, который влюбляется в женщину по ту сторону тюремной стены.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-thakazhi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Такажи Шивашанкара Пиллаи</h3>
+                  <p class="author-role">Романист · <span class="tabular">1912–1999</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, создававший романы о жизни простых людей Кералы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-thakazhi-thottiyude-makan">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.04</span>
+                    <a class="work-link" href="./works/thakazhi-thottiyude-makan.html">Сын уборщика (Тоттияуде махан)</a>
+                    <span class="work-meta">1948 · Роман</span>
+                  </div>
+                  <p class="work-summary">История трёх поколений семьи уборщиков нечистот, пытающихся вырваться из нищеты.</p>
+                </li>
+                <li class="work-item" id="work-thakazhi-chemmeen">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.05</span>
+                    <a class="work-link" href="./works/thakazhi-chemmeen.html">Чемин («Креветки»)</a>
+                    <span class="work-meta">1956 · Роман</span>
+                  </div>
+                  <p class="work-summary">Любовь рыбачки Каруттаммы и мусульманского торговца Парикутти в рыбацкой деревне, где судьбой правят предания.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-pottekkatt">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">С. К. Поттекатт</h3>
+                  <p class="author-role">Прозаик и путешественник · <span class="tabular">1913–1982</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, соединивший опыт странствий с интересом к жизни обычных людей.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-pottekkatt-oru-desathinte-katha">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-03.06</span>
+                    <a class="work-link" href="./works/pottekkatt-oru-desathinte-katha.html">История одной местности (Ору дешаттинте катха)</a>
+                    <span class="work-meta">1971 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман, воссоздающий через судьбы многих героев историю одной кералийской местности.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="ml-novel">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1958–2008</p>
+          <h2 class="section-title">Современный роман</h2>
+          <p class="section-desc">Роман о распаде традиционной семьи, переосмыслении эпоса и судьбе мигрантов.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-mt">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">М. Т. Васудеван Наир</h3>
+                  <p class="author-role">Прозаик, сценарист · <span class="tabular">1933–2024</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Автор романов, рассказов и сценариев, один из самых заметных писателей Кералы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-mt-nalukettu">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-04.01</span>
+                    <a class="work-link" href="./works/mt-nalukettu.html">Налукетту («Дом с четырьмя крыльями»)</a>
+                    <span class="work-meta">1958 · Роман</span>
+                  </div>
+                  <p class="work-summary">История юноши Аппунни, вернувшегося в старый родовой дом и столкнувшегося с распадом семьи и традиций.</p>
+                </li>
+                <li class="work-item" id="work-mt-randamoozham">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-04.02</span>
+                    <a class="work-link" href="./works/mt-randamoozham.html">Рандамуям («Второй черёд»)</a>
+                    <span class="work-meta">1984 · Роман</span>
+                  </div>
+                  <p class="work-summary">«Махабхарата», рассказанная от лица Бхимы, второго из пандавов.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-vijayan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">О. В. Виджаян</h3>
+                  <p class="author-role">Романист и карикатурист · <span class="tabular">1930–2005</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор романов и рассказов, которого называют одним из зачинателей модернизма в малаялам-прозе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-vijayan-khasakkinte-itihasam">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-04.03</span>
+                    <a class="work-link" href="./works/vijayan-khasakkinte-itihasam.html">Легенда о Хасаке</a>
+                    <span class="work-meta">1969 · Роман</span>
+                  </div>
+                  <p class="work-summary">История молодого человека Рави, приезжающего учителем в сонную деревню Хасак.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-benyamin">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бениамин</h3>
+                  <p class="author-role">Романист · <span class="tabular">род. 1971</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, работавший в странах Персидского залива.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-benyamin-aadujeevitham">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-04.04</span>
+                    <a class="work-link" href="./works/benyamin-aadujeevitham.html">Дни козла (Аадудживатхам)</a>
+                    <span class="work-meta">2008 · Роман</span>
+                  </div>
+                  <p class="work-summary">История индийского мигранта Наджиба, оказавшегося в аравийской пустыне в положении раба-пастуха.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="ml-poetry">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1960–1973</p>
+          <h2 class="section-title">Поэзия и автобиографическая проза</h2>
+          <p class="section-desc">Модернистская поэзия и откровенная автобиографическая проза.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-ayyappa-paniker">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">К. Айяппа Паникер</h3>
+                  <p class="author-role">Поэт и критик · <span class="tabular">1930–2006</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт-модернист, обновивший язык поэзии малаялам.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ayyappa-paniker-kurukshetram">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-05.01</span>
+                    <a class="work-link" href="./works/ayyappa-paniker-kurukshetram.html">Курукшетрам</a>
+                    <span class="work-meta">1960 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Модернистская поэма, в которой пейзаж «Махабхараты» используется для разговора о современном мире.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-kamala-das">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Камала Дас (Мадхавикутти)</h3>
+                  <p class="author-role">Поэтесса и писательница · <span class="tabular">1934–2009</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писала на английском и малаялам, получив известность за откровенность.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kamala-das-ente-katha">
+                  <div class="work-row">
+                    <span class="work-code">МЛ-05.02</span>
+                    <a class="work-link" href="./works/kamala-das-ente-katha.html">Моя история (Энте катха)</a>
+                    <span class="work-meta">1973 · Автобиографическая проза</span>
+                  </div>
+                  <p class="work-summary">Откровенная автобиографическая книга о женской судьбе, браке и желании свободы.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание литературы на малаялам</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
